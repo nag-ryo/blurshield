@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlurShield — Hide Sensitive Data During Screen Share &amp; Screenshots</title>
+    <meta
+      name="description"
+      content="Chrome extension to auto-blur emails, revenue figures, API keys, and card numbers before Zoom, Google Meet, Loom, or screenshots. 100% local processing."
+    />
+    <link rel="canonical" href="https://blurshield.nag-ryo.com/" />
+    <meta property="og:title" content="BlurShield — Screen Share Privacy & Auto-Blur for Chrome" />
+    <meta
+      property="og:description"
+      content="Mask emails, Stripe balances, API tokens, and any page element in one click. 100% local in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://blurshield.nag-ryo.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "BlurShield",
+            "applicationCategory": "BrowserApplication",
+            "operatingSystem": "Chrome, Edge, Brave, Arc",
+            "url": "https://blurshield.nag-ryo.com/",
+            "description": "Privacy-first Chrome extension that blurs emails, currency balances, API keys, credit cards, and custom DOM elements during screen sharing and screenshots.",
+            "offers": [
+              {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD",
+                "name": "Free"
+              },
+              {
+                "@type": "Offer",
+                "price": "19",
+                "priceCurrency": "USD",
+                "name": "Pro Lifetime"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does BlurShield send my screen or page data to any server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. All pattern detection and CSS blurring run 100% locally in your browser tab. Zero page text, emails, or tokens ever leave your device."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What sensitive data can BlurShield auto-detect?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "BlurShield automatically detects email addresses, currency amounts, API keys and tokens (OpenAI, Stripe, GitHub, AWS, JWT), credit card numbers, phone numbers, and custom keywords."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is BlurShield Pro a recurring subscription?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. BlurShield Pro is a single $19 one-time lifetime payment with zero monthly fees."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-row">
+        <a href="/" class="brand">
+          <span class="brand-badge" aria-hidden="true"></span>
+          <span>BlurShield</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#demo">Live Demo</a>
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="/privacy.html">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero container">
+        <div class="hero-pill">100% Local Processing · Zero Data Leaves Your Browser</div>
+        <h1>Never leak emails, balances, or API keys on a screen share again.</h1>
+        <p class="hero-sub">
+          Mask sensitive figures, client emails, and secrets in <strong>one click</strong> before Zoom, Google Meet, Loom, or screenshots. Built for founders, engineers, recruiters, and remote teams.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#demo" class="btn btn-primary">Try Live Sandbox Below</a>
+          <a href="#pricing" class="btn btn-secondary">Get Pro — $19 Lifetime</a>
+        </div>
+      </section>
+
+      <section id="demo" class="container demo-section">
+        <div class="section-head">
+          <h2>Interactive Live Demo</h2>
+          <p>Click <strong>Auto-Blur Leaks</strong> or enable <strong>Pick Mode</strong> and click any number or card below—right in your browser.</p>
+        </div>
+
+        <div class="demo-toolbar">
+          <div class="toolbar-left">
+            <button type="button" class="btn btn-accent" id="demo-auto-blur">Auto-Blur Leaks</button>
+            <button type="button" class="btn btn-secondary" id="demo-pick-btn">Pick Mode: Off</button>
+            <button type="button" class="btn btn-danger" id="demo-unblur-btn">Unblur All</button>
+          </div>
+          <div class="toolbar-right">
+            <label class="range-wrap">
+              <span>Blur: <strong id="demo-blur-val">10px</strong></span>
+              <input type="range" id="demo-blur-range" min="4" max="24" value="10" />
+            </label>
+            <label class="peek-wrap">
+              <input type="checkbox" id="demo-hover-peek" checked />
+              <span>Hover-to-Peek</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="demo-status" id="demo-status">
+          Ready — test masking the mock SaaS dashboard below.
+        </div>
+
+        <div class="mock-dashboard bs-hover-peek" id="mock-dashboard">
+          <div class="mock-topbar">
+            <span class="mock-title">Acme SaaS — Internal Billing &amp; API Console (Sample Data)</span>
+            <span class="mock-user">Signed in: ceo@acme-client.com</span>
+          </div>
+
+          <div class="mock-kpis">
+            <div class="mock-card demo-pickable">
+              <span class="mock-label">Monthly Recurring Revenue</span>
+              <strong class="mock-num">$48,920.50</strong>
+              <span class="mock-sub">Payout queued: ¥1,250,000</span>
+            </div>
+            <div class="mock-card demo-pickable">
+              <span class="mock-label">Enterprise Customer</span>
+              <strong class="mock-val">billing@northstar-labs.io</strong>
+              <span class="mock-sub">Phone: +1-415-555-0199</span>
+            </div>
+            <div class="mock-card demo-pickable">
+              <span class="mock-label">Corporate Card on File</span>
+              <strong class="mock-val">4532-1234-5678-9012</strong>
+              <span class="mock-sub">Limit: €15,000.00 / mo</span>
+            </div>
+          </div>
+
+          <div class="mock-secrets demo-pickable">
+            <div class="mock-label">Production Environment Keys (Sample)</div>
+            <div class="secret-row">
+              <code>OPENAI_API_KEY=sk-proj-9xK2mP7qR4tV8wZ1aB3cD5eF6gH7jK8m</code>
+            </div>
+            <div class="secret-row">
+              <code>GITHUB_TOKEN=ghp_A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6</code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="container features-section">
+        <div class="section-head">
+          <h2>Built for Real Workdays, Not Bloat</h2>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3>1-Click Sensitive Data Scan</h3>
+            <p>Automatically spots and masks email addresses, currency figures, API tokens (OpenAI, GitHub, AWS, Stripe, JWT), credit cards, and phone numbers.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Point-and-Click Element Picker</h3>
+            <p>Hover any sidebar, chart, customer name, or chat thread and click to blur it instantly. Press <code>Esc</code> when done.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Panic Toggle &amp; Hover-to-Peek</h3>
+            <p>Need to verify a number yourself without leaking it to viewers? Hover gently to peek, or hit <code>Alt+Shift+B</code> to toggle all blurs.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Zero Network Requests</h3>
+            <p>BlurShield requests minimal <code>activeTab</code> + <code>storage</code> permissions and runs 100% client-side. No telemetry servers, no DOM scraping uploads.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="pricing" class="container pricing-section">
+        <div class="section-head">
+          <h2>Simple Lifetime Pricing — No Subscription Fatigue</h2>
+          <p>Start free forever. Upgrade once if you record demos or share screens every week.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div class="price-tier">Free</div>
+            <div class="price-amt">$0 <span>forever</span></div>
+            <ul>
+              <li>Unlimited Click-to-Blur element picker</li>
+              <li>Adjustable blur strength &amp; Hover-to-Peek</li>
+              <li>Panic keyboard shortcut (<code>Alt+Shift+B</code>)</li>
+              <li>3 free Auto-Detect &amp; Blur runs</li>
+            </ul>
+            <a href="#waitlist" class="btn btn-secondary">Get Chrome Extension</a>
+          </div>
+          <div class="price-card price-card-pro">
+            <div class="price-tier">Pro Lifetime</div>
+            <div class="price-amt">$19 <span>one-time</span></div>
+            <ul>
+              <li>Unlimited 1-click Auto-Blur (Emails, Amounts, Keys, Cards)</li>
+              <li>Save per-domain auto-blur rules on revisit</li>
+              <li>Custom client names &amp; sensitive keyword masking</li>
+              <li>All future Pro detectors included</li>
+            </ul>
+            <a href="#waitlist" class="btn btn-accent" id="btn-pro-cta">Get Pro Early Access — $19</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="waitlist" class="container waitlist-section">
+        <div class="waitlist-box">
+          <h2>Get Notified on Chrome Web Store Launch &amp; $19 Pro</h2>
+          <p>Drop your email to receive the Chrome Web Store install link and an early-bird Pro license key. Zero spam.</p>
+          <form id="waitlist-form" class="waitlist-form">
+            <input type="email" id="waitlist-email" required placeholder="you@company.com" />
+            <button type="submit" class="btn btn-primary">Notify Me</button>
+          </form>
+          <p class="waitlist-msg" id="waitlist-msg"></p>
+        </div>
+      </section>
+
+      <section class="container faq-section">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary>Does BlurShield send any page data to external servers?</summary>
+            <p>Never. All regex scanning and CSS blur styling happen inside your local browser tab. Read our <a href="/privacy.html">Privacy Policy</a>.</p>
+          </details>
+          <details>
+            <summary>Does it work on Google Meet, Zoom, Loom, and OBS?</summary>
+            <p>Yes. Because BlurShield blurs the actual webpage DOM inside Chrome, any screen-sharing tool or screenshot app capturing your browser sees the blurred pixels directly.</p>
+          </details>
+          <details>
+            <summary>Why is Pro a $19 one-time payment instead of monthly?</summary>
+            <p>Privacy utilities shouldn't cost $10/month forever. Pay once, keep the lifetime license, and avoid recurring SaaS bloat.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      <span>© 2026 BlurShield · Built by nag-ryo</span>
+      <a href="/privacy.html">Privacy Policy</a>
+    </footer>
+
+    <script src="/detector.js"></script>
+    <script src="/demo.js"></script>
+  </body>
+</html>

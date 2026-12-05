@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy — BlurShield</title>
+    <link rel="canonical" href="https://blurshield.nag-ryo.com/privacy.html" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-row">
+        <a href="/" class="brand">
+          <span class="brand-badge" aria-hidden="true"></span>
+          <span>BlurShield</span>
+        </a>
+        <nav class="nav-links">
+          <a href="/">Home</a>
+          <a href="/#demo">Live Demo</a>
+          <a href="/#pricing">Pricing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container privacy-doc">
+      <h1>BlurShield Privacy Policy</h1>
+      <p><strong>Effective Date:</strong> December 5, 2026</p>
+
+      <h2>1. 100% Local Browser Processing</h2>
+      <p>
+        BlurShield is designed to protect your privacy during screen sharing and screenshots. All element picking, sensitive pattern detection (emails, currency amounts, API tokens, card numbers, phone numbers, and custom keywords), and CSS blur rendering run strictly inside your local browser tab.
+      </p>
+
+      <h2>2. Zero Collection of Page Content</h2>
+      <p>
+        BlurShield does <strong>not</strong> collect, transmit, sell, or store the text, DOM structure, URLs, screenshots, or sensitive strings from any webpage you visit on any external server.
+      </p>
+
+      <h2>3. Local Storage Only</h2>
+      <p>
+        Preferences such as blur strength, hover-to-peek mode, optional per-domain CSS selector rules, Pro license status, and local usage counters are stored solely in Chrome's <code>chrome.storage.local</code> on your device.
+      </p>
+
+      <h2>4. Permissions Explained</h2>
+      <ul>
+        <li><code>activeTab</code> &amp; <code>scripting</code>: Used only when you click the BlurShield icon or trigger a keyboard shortcut to apply CSS blur filters to the active tab.</li>
+        <li><code>storage</code>: Stores your local blur preferences and saved domain rules on your device.</li>
+        <li><code>optional_host_permissions</code>: Requested only if you explicitly choose to auto-reapply saved blur rules on a specific domain.</li>
+      </ul>
+
+      <h2>5. Contact</h2>
+      <p>Questions about this policy can be sent via GitHub at <a href="https://github.com/nag-ryo/blurshield">github.com/nag-ryo/blurshield</a>.</p>
+    </main>
+  </body>
+</html>

@@ -17,8 +17,8 @@
           </div>
         </div>
         <div class="header-actions">
-          <span class="pro-pill" id="pro-badge">FREE</span>
-          <button type="button" class="icon-btn" id="btn-insights" title="Product Analytics">📊</button>
+          <span class="pro-pill is-pro" id="status-pill">LOCAL</span>
+          <button type="button" class="icon-btn" id="btn-insights" title="Local Usage Insights">📊</button>
         </div>
       </header>
 
@@ -44,7 +44,7 @@
         <section class="panel">
           <div class="panel-head">
             <h2>Auto-Detect Sensitive Data</h2>
-            <span class="badge-pro" id="auto-runs-badge">3 free runs</span>
+            <span class="badge-pro">100% Local</span>
           </div>
           <div class="chip-grid" id="category-toggles">
             <label class="chip"><input type="checkbox" data-cat="email" checked /> Emails</label>
@@ -55,7 +55,7 @@
           </div>
           <div class="scan-summary" id="scan-summary">Scanning active tab...</div>
           <div class="custom-kw-row">
-            <input type="text" id="custom-keywords" placeholder="Custom words (comma separated, Pro)" />
+            <input type="text" id="custom-keywords" placeholder="Custom words (comma separated)" />
           </div>
           <button type="button" class="btn btn-accent" id="btn-auto-blur">
             Auto-Blur Detected Leaks
@@ -72,7 +72,7 @@
             <input type="checkbox" id="hover-peek" checked />
           </div>
           <div class="site-rules-row">
-            <button type="button" class="btn btn-ghost" id="btn-save-site">Save Site Rule (Pro)</button>
+            <button type="button" class="btn btn-ghost" id="btn-save-site">Save Site Rule</button>
             <button type="button" class="btn btn-ghost" id="btn-clear-site">Clear Rule</button>
           </div>
         </section>
@@ -84,30 +84,10 @@
         <div class="status-msg" id="status-msg" role="status"></div>
       </div>
 
-      <!-- Pro Modal View -->
-      <div id="pro-view" class="modal-view hidden">
-        <div class="modal-head">
-          <h2>BlurShield Pro — $19 Lifetime</h2>
-          <button type="button" class="icon-btn" id="btn-close-pro">✕</button>
-        </div>
-        <p class="modal-desc">Pay once, keep forever. Zero recurring subscriptions. 100% local privacy.</p>
-        <ul class="pro-list">
-          <li>Unlimited 1-click Auto-Blur (Emails, Balances, API Keys, Cards)</li>
-          <li>Auto-reapply saved blur rules per domain on page load</li>
-          <li>Custom sensitive keywords &amp; client name masking</li>
-        </ul>
-        <button type="button" class="btn btn-accent" id="btn-go-checkout">Unlock Pro ($19 One-Time)</button>
-        <div class="license-box">
-          <input type="text" id="license-input" placeholder="Have a license key? (Demo: PREVIEW-PRO)" />
-          <button type="button" class="btn btn-secondary" id="btn-activate-key">Activate</button>
-        </div>
-        <div class="status-msg" id="pro-status"></div>
-      </div>
-
-      <!-- PM Analytics View -->
+      <!-- Local Insights View -->
       <div id="insights-view" class="modal-view hidden">
         <div class="modal-head">
-          <h2>PM Product Insights</h2>
+          <h2>Local Usage Insights</h2>
           <button type="button" class="icon-btn" id="btn-close-insights">✕</button>
         </div>
         <div class="insights-grid" id="insights-grid"></div>

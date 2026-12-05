@@ -28,10 +28,6 @@
     "storage",
     "scripting"
   ],
-  "optional_host_permissions": [
-    "https://*/*",
-    "http://*/*"
-  ],
   "commands": {
     "toggle-blur-all": {
       "suggested_key": {

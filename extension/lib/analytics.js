@@ -61,19 +61,16 @@
       }
     }
 
-    const popupOpens = countsByEvent.popup_opened || 0;
-    const autoBlurs = countsByEvent.auto_blur_applied || 0;
-    const proOpens = countsByEvent.pro_modal_opened || 0;
-    const proClicks = countsByEvent.pro_cta_clicked || 0;
+    const autoBlurRuns = countsByEvent.auto_blur_applied || 0;
+    const rulesSaved = countsByEvent.rule_saved || 0;
 
     return {
       totalEvents: events.length,
       countsByEvent,
       totalLeaksDetected,
       totalElementsBlurred,
-      autoBlurRate:
-        popupOpens > 0 ? Math.round((autoBlurs / popupOpens) * 100) : 0,
-      proCtr: proOpens > 0 ? Math.round((proClicks / proOpens) * 100) : 0,
+      autoBlurRuns,
+      rulesSaved,
       recentEvents: events.slice(-15).reverse()
     };
   }

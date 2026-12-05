@@ -38,17 +38,22 @@
 
       <h2>3. Local Storage Only</h2>
       <p>
-        Preferences such as blur strength, hover-to-peek mode, optional per-domain CSS selector rules, Pro license status, and local usage counters are stored solely in Chrome's <code>chrome.storage.local</code> on your device.
+        Preferences such as blur strength, hover-to-peek mode, custom keywords, optional per-domain CSS selector rules, and local usage counts are stored solely in Chrome's <code>chrome.storage.local</code> on your device and never leave your browser.
       </p>
 
       <h2>4. Permissions Explained</h2>
       <ul>
-        <li><code>activeTab</code> &amp; <code>scripting</code>: Used only when you click the BlurShield icon or trigger a keyboard shortcut to apply CSS blur filters to the active tab.</li>
-        <li><code>storage</code>: Stores your local blur preferences and saved domain rules on your device.</li>
-        <li><code>optional_host_permissions</code>: Requested only if you explicitly choose to auto-reapply saved blur rules on a specific domain.</li>
+        <li><code>activeTab</code>: Grants temporary access to the currently active tab only when you click the BlurShield icon or trigger a BlurShield keyboard shortcut.</li>
+        <li><code>scripting</code>: Injects BlurShield's local stylesheet and content script into the active tab upon user action.</li>
+        <li><code>storage</code>: Saves your local blur settings and optional domain selector rules inside <code>chrome.storage.local</code> on your device.</li>
       </ul>
 
-      <h2>5. Contact</h2>
+      <h2>5. Chrome Web Store Limited Use Compliance</h2>
+      <p>
+        BlurShield's use of information received from browser APIs adheres strictly to the Chrome Web Store User Data Policy, including the Limited Use requirements. BlurShield never transfers user or website data off your device, never sells data to third parties, never uses data for personalized advertising or creditworthiness, and never uses data to train AI or machine learning models.
+      </p>
+
+      <h2>6. Contact</h2>
       <p>Questions about this policy can be sent via GitHub at <a href="https://github.com/nag-ryo/blurshield">github.com/nag-ryo/blurshield</a>.</p>
     </main>
   </body>

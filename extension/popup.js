@@ -3,8 +3,6 @@
 
   const OPTIONS_KEY = "blurshield_options_v1";
   const RULES_KEY = "blurshield_site_rules_v1";
-  const USAGE_KEY = "blurshield_usage_v1";
-  const PRO_KEY = "blurshield_pro_v1";
 
   const cfg = window.BlurShieldConfig;
   const analytics = window.BlurShieldAnalytics;
@@ -12,20 +10,15 @@
 
   let activeTab = null;
   let options = structuredClone(cfg.DEFAULT_OPTIONS);
-  let usage = { autoBlurRuns: 0 };
-  let isPro = false;
 
   const els = {
     mainView: document.getElementById("main-view"),
-    proView: document.getElementById("pro-view"),
     insightsView: document.getElementById("insights-view"),
     hostLabel: document.getElementById("host-label"),
-    proBadge: document.getElementById("pro-badge"),
     statBlurred: document.getElementById("stat-blurred"),
     statLeaks: document.getElementById("stat-leaks"),
     btnPick: document.getElementById("btn-pick"),
     pickBtnLabel: document.getElementById("pick-btn-label"),
-    autoRunsBadge: document.getElementById("auto-runs-badge"),
     scanSummary: document.getElementById("scan-summary"),
     customKeywords: document.getElementById("custom-keywords"),
     btnAutoBlur: document.getElementById("btn-auto-blur"),
@@ -38,11 +31,6 @@
     btnUnblurAll: document.getElementById("btn-unblur-all"),
     statusMsg: document.getElementById("status-msg"),
     btnInsights: document.getElementById("btn-insights"),
-    btnClosePro: document.getElementById("btn-close-pro"),
-    btnGoCheckout: document.getElementById("btn-go-checkout"),
-    licenseInput: document.getElementById("license-input"),
-    btnActivateKey: document.getElementById("btn-activate-key"),
-    proStatus: document.getElementById("pro-status"),
     btnCloseInsights: document.getElementById("btn-close-insights"),
     insightsGrid: document.getElementById("insights-grid"),
     btnExportJson: document.getElementById("btn-export-json"),
@@ -56,7 +44,6 @@
 
   function showView(viewName) {
     els.mainView.classList.toggle("hidden", viewName !== "main");
-    els.proView.classList.toggle("hidden", viewName !== "pro");
     els.insightsView.classList.toggle("hidden", viewName !== "insights");
   }
 
@@ -69,19 +56,6 @@
       return `${cnt} ${label}`;
     });
     return `Detected ${scan.total} potential leaks: ${parts.join(", ")}`;
-  }
-
-  function updateProUi() {
-    els.proBadge.textContent = isPro ? "PRO" : "FREE";
-    els.proBadge.classList.toggle("is-pro", isPro);
-    if (isPro) {
-      els.autoRunsBadge.textContent = "PRO UNLIMITED";
-      els.customKeywords.disabled = false;
-    } else {
-      const remaining = Math.max(0, cfg.FREE_AUTO_BLUR_LIMIT - usage.autoBlurRuns);
-      els.autoRunsBadge.textContent = `${remaining} free left`;
-      els.customKeywords.disabled = false;
-    }
   }
 
   async function saveOptions() {
@@ -111,6 +85,24 @@
     return chrome.tabs.sendMessage(activeTab.id, payload);
   }
 
+  async function applySavedRuleIfPresent() {
+    if (!activeTab?.url || !/^https?:/i.test(activeTab.url)) return;
+    const hostname = new URL(activeTab.url).hostname;
+    const stored = await chrome.storage.local.get(RULES_KEY);
+    const rule = (stored[RULES_KEY] || {})[hostname];
+    if (!rule) return;
+
+    const res = await sendToTab({
+      type: "APPLY_SAVED_RULES",
+      selectors: rule.selectors || [],
+      autoBlurOnLoad: Boolean(rule.autoBlurOnLoad),
+      options
+    }).catch(() => null);
+    if (res && res.applied > 0) {
+      setStatus(`Applied saved rule (${res.applied} masked).`);
+    }
+  }
+
   async function refreshTabStatus() {
     if (!activeTab || !/^https?:/i.test(activeTab.url || "")) {
       els.scanSummary.textContent = "Open any http/https page to activate BlurShield.";
@@ -135,18 +127,12 @@
 
       if (res.scan) {
         await analytics.recordEvent("auto_scan_run", {
-          total: res.scan.total,
-          host: new URL(activeTab.url).hostname
+          total: res.scan.total
         });
       }
     } catch {
       els.scanSummary.textContent = "This browser page restricts extensions.";
     }
-  }
-
-  async function openProModal(trigger) {
-    await analytics.recordEvent("pro_modal_opened", { trigger });
-    showView("pro");
   }
 
   async function renderInsights() {
@@ -155,8 +141,8 @@
     const kpis = [
       ["Events", summary.totalEvents],
       ["Leaks Found", summary.totalLeaksDetected],
-      ["Auto-Blur Rate", `${summary.autoBlurRate}%`],
-      ["Pro CTR", `${summary.proCtr}%`]
+      ["Auto-Blurs", summary.autoBlurRuns],
+      ["Rules Saved", summary.rulesSaved]
     ];
     for (const [label, val] of kpis) {
       const card = document.createElement("div");
@@ -182,11 +168,7 @@
       els.hostLabel.textContent = new URL(activeTab.url).hostname;
     }
 
-    const stored = await chrome.storage.local.get([
-      OPTIONS_KEY,
-      USAGE_KEY,
-      PRO_KEY
-    ]);
+    const stored = await chrome.storage.local.get(OPTIONS_KEY);
     if (stored[OPTIONS_KEY]) {
       options = {
         ...structuredClone(cfg.DEFAULT_OPTIONS),
@@ -197,8 +179,6 @@
         }
       };
     }
-    if (stored[USAGE_KEY]) usage = stored[USAGE_KEY];
-    if (stored[PRO_KEY]?.active) isPro = true;
 
     els.blurRadius.value = String(options.blurRadius);
     els.blurRadiusVal.textContent = `${options.blurRadius}px`;
@@ -209,8 +189,8 @@
       cb.checked = options.categories[cat] !== false;
     });
 
-    updateProUi();
-    await analytics.recordEvent("popup_opened", { isPro });
+    await analytics.recordEvent("popup_opened");
+    await applySavedRuleIfPresent();
     await refreshTabStatus();
   }
 
@@ -224,10 +204,6 @@
 
   els.customKeywords.addEventListener("change", async () => {
     const raw = els.customKeywords.value.trim();
-    if (raw && !isPro) {
-      await openProModal("custom_keywords");
-      return;
-    }
     options.customKeywords = raw
       .split(",")
       .map((s) => s.trim())
@@ -250,19 +226,9 @@
   });
 
   els.btnAutoBlur.addEventListener("click", async () => {
-    if (!isPro && usage.autoBlurRuns >= cfg.FREE_AUTO_BLUR_LIMIT) {
-      await openProModal("auto_blur_limit");
-      return;
-    }
-
     try {
       const res = await sendToTab({ type: "APPLY_AUTO_BLUR", options });
       if (!res) return;
-      if (res.applied > 0 && !isPro) {
-        usage.autoBlurRuns += 1;
-        await chrome.storage.local.set({ [USAGE_KEY]: usage });
-        updateProUi();
-      }
       await analytics.recordEvent("auto_blur_applied", {
         applied: res.applied,
         counts: res.counts
@@ -289,31 +255,19 @@
   });
 
   els.btnSaveSite.addEventListener("click", async () => {
-    if (!isPro) {
-      await openProModal("save_site_rule");
-      return;
-    }
     if (!activeTab?.url || !/^https?:/i.test(activeTab.url)) return;
-    const parsed = new URL(activeTab.url);
-    const originPattern = `${parsed.origin}/*`;
-
-    const granted = await chrome.permissions.request({ origins: [originPattern] });
-    if (!granted) {
-      setStatus("Site permission declined; rule not saved.");
-      return;
-    }
-
+    const hostname = new URL(activeTab.url).hostname;
     const res = await sendToTab({ type: "COLLECT_SITE_RULES" });
     const stored = await chrome.storage.local.get(RULES_KEY);
     const rules = stored[RULES_KEY] || {};
-    rules[parsed.hostname] = {
+    rules[hostname] = {
       selectors: res?.selectors || [],
       autoBlurOnLoad: true,
       updatedAt: new Date().toISOString()
     };
     await chrome.storage.local.set({ [RULES_KEY]: rules });
-    await analytics.recordEvent("rule_saved", { host: parsed.hostname });
-    setStatus(`Auto-blur rule saved for ${parsed.hostname}.`);
+    await analytics.recordEvent("rule_saved");
+    setStatus(`Saved rule for ${hostname} (applies when popup opens).`);
   });
 
   els.btnClearSite.addEventListener("click", async () => {
@@ -338,29 +292,6 @@
     await sendToTab({ type: "UNBLUR_ALL" }).catch(() => null);
     setStatus("All blurs removed.");
     await refreshTabStatus();
-  });
-
-  els.proBadge.addEventListener("click", () => openProModal("header_badge"));
-  els.btnClosePro.addEventListener("click", () => showView("main"));
-
-  els.btnGoCheckout.addEventListener("click", async () => {
-    await analytics.recordEvent("pro_cta_clicked", { source: "popup" });
-    chrome.tabs.create({ url: cfg.PRO_CHECKOUT_URL });
-  });
-
-  els.btnActivateKey.addEventListener("click", async () => {
-    const code = els.licenseInput.value.trim().toUpperCase();
-    if (code === cfg.DEMO_PRO_CODE || /^BS-PRO-[A-Z0-9]{6,}$/.test(code)) {
-      isPro = true;
-      await chrome.storage.local.set({
-        [PRO_KEY]: { active: true, key: code, activatedAt: new Date().toISOString() }
-      });
-      updateProUi();
-      els.proStatus.textContent = "BlurShield Pro activated!";
-      setTimeout(() => showView("main"), 650);
-    } else {
-      els.proStatus.textContent = "Invalid key. Use PREVIEW-PRO to test Pro.";
-    }
   });
 
   els.btnInsights.addEventListener("click", async () => {

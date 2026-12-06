@@ -14,6 +14,8 @@
   const waitlistEmail = document.getElementById("waitlist-email");
   const waitlistMsg = document.getElementById("waitlist-msg");
   const proCta = document.getElementById("btn-pro-cta");
+  const heroCwsCta = document.getElementById("hero-cws-cta");
+  const pricingCwsCta = document.getElementById("pricing-cws-cta");
 
   let pickMode = false;
 
@@ -140,8 +142,21 @@
     dashboard.classList.toggle("bs-hover-peek", hoverPeek.checked);
   });
 
-  proCta?.addEventListener("click", () => {
+  heroCwsCta?.addEventListener("click", () => {
+    recordSiteEvent("site_cws_cta_click", { location: "hero" });
+  });
+
+  pricingCwsCta?.addEventListener("click", () => {
+    recordSiteEvent("site_cws_cta_click", { location: "pricing" });
+  });
+
+  proCta?.addEventListener("click", (ev) => {
     recordSiteEvent("site_pro_cta_click");
+    const checkoutUrl = proCta.getAttribute("data-checkout-url")?.trim();
+    if (checkoutUrl) {
+      ev.preventDefault();
+      window.open(checkoutUrl, "_blank", "noopener,noreferrer");
+    }
   });
 
   waitlistForm?.addEventListener("submit", (ev) => {
@@ -150,7 +165,7 @@
     if (!email) return;
     recordSiteEvent("waitlist_submitted", { domain: email.split("@")[1] || "" });
     waitlistMsg.textContent =
-      "You're on the early-access list! Demo Pro unlock code for testing: PREVIEW-PRO";
+      "You're on the Pro priority list! You can install BlurShield free on the Chrome Web Store right now — we'll email you as soon as $19 Lifetime checkout is live.";
     waitlistForm.reset();
   });
 

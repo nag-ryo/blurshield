@@ -28,6 +28,8 @@
             "applicationCategory": "BrowserApplication",
             "operatingSystem": "Chrome, Edge, Brave, Arc",
             "url": "https://blurshield.nag-ryo.com/",
+            "downloadUrl": "https://chromewebstore.google.com/detail/opjdkghnnojpfmnnpajhmhafpppojfef",
+            "installUrl": "https://chromewebstore.google.com/detail/opjdkghnnojpfmnnpajhmhafpppojfef",
             "description": "Privacy-first Chrome extension that blurs emails, currency balances, API keys, credit cards, and custom DOM elements during screen sharing and screenshots.",
             "offers": [
               {
@@ -101,7 +103,15 @@
           Mask sensitive figures, client emails, and secrets in <strong>one click</strong> before Zoom, Google Meet, Loom, or screenshots. Built for founders, engineers, recruiters, and remote teams.
         </p>
         <div class="hero-cta-row">
-          <a href="#demo" class="btn btn-primary">Try Live Sandbox Below</a>
+          <a
+            href="https://chromewebstore.google.com/detail/opjdkghnnojpfmnnpajhmhafpppojfef"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+            id="hero-cws-cta"
+            >Add to Chrome — Free</a
+          >
+          <a href="#demo" class="btn btn-secondary">Try Live Sandbox</a>
           <a href="#pricing" class="btn btn-secondary">Get Pro — $19 Lifetime</a>
         </div>
       </section>
@@ -209,7 +219,14 @@
               <li>Panic keyboard shortcut (<code>Alt+Shift+B</code>)</li>
               <li>3 free Auto-Detect &amp; Blur runs</li>
             </ul>
-            <a href="#waitlist" class="btn btn-secondary">Get Chrome Extension</a>
+            <a
+              href="https://chromewebstore.google.com/detail/opjdkghnnojpfmnnpajhmhafpppojfef"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+              id="pricing-cws-cta"
+              >Add to Chrome — Free</a
+            >
           </div>
           <div class="price-card price-card-pro">
             <div class="price-tier">Pro Lifetime</div>
@@ -220,18 +237,18 @@
               <li>Custom client names &amp; sensitive keyword masking</li>
               <li>All future Pro detectors included</li>
             </ul>
-            <a href="#waitlist" class="btn btn-accent" id="btn-pro-cta">Get Pro Early Access — $19</a>
+            <a href="#waitlist" class="btn btn-accent" id="btn-pro-cta" data-checkout-url="">Get Pro Lifetime — $19</a>
           </div>
         </div>
       </section>
 
       <section id="waitlist" class="container waitlist-section">
         <div class="waitlist-box">
-          <h2>Get Notified on Chrome Web Store Launch &amp; $19 Pro</h2>
-          <p>Drop your email to receive the Chrome Web Store install link and an early-bird Pro license key. Zero spam.</p>
+          <h2>BlurShield is Live — Reserve $19 Lifetime Pro</h2>
+          <p>Install the free extension from the Chrome Web Store today, or drop your email to get notified the moment $19 Lifetime Pro checkout opens. Zero spam.</p>
           <form id="waitlist-form" class="waitlist-form">
             <input type="email" id="waitlist-email" required placeholder="you@company.com" />
-            <button type="submit" class="btn btn-primary">Notify Me</button>
+            <button type="submit" class="btn btn-primary">Notify Me on Pro Launch</button>
           </form>
           <p class="waitlist-msg" id="waitlist-msg"></p>
         </div>

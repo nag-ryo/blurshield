@@ -59,6 +59,12 @@ test("companion site desktop & mobile interactive demo and privacy page", async 
     await page.goto(`http://127.0.0.1:${serverObj.port}/`, { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toContainText("Never leak emails");
 
+    const cwsUrl = "https://chromewebstore.google.com/detail/opjdkghnnojpfmnnpajhmhafpppojfef";
+    await expect(page.locator("#hero-cws-cta")).toHaveAttribute("href", cwsUrl);
+    await expect(page.locator("#hero-cws-cta")).toHaveAttribute("target", "_blank");
+    await expect(page.locator("#pricing-cws-cta")).toHaveAttribute("href", cwsUrl);
+    await expect(page.locator("#pricing-cws-cta")).toHaveAttribute("target", "_blank");
+
     // Test Auto-Blur Leaks
     await page.click("#demo-auto-blur");
     const maskedCount = await page.locator("#mock-dashboard .bs-sensitive-mask").count();

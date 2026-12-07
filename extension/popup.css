@@ -330,6 +330,38 @@ body {
   margin-top: 10px;
 }
 
+.license-box .btn {
+  width: auto;
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+a.btn {
+  text-decoration: none;
+}
+
+.pro-active-box {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 8px;
+}
+
+.pro-active-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #34d399;
+  margin-bottom: 4px;
+}
+
+.pro-active-key {
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+}
+
 .insights-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

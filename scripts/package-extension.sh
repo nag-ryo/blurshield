@@ -4,7 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 EXT_DIR="$ROOT_DIR/extension"
 DIST_DIR="$ROOT_DIR/dist"
-ZIP_PATH="$DIST_DIR/blurshield-v1.0.0.zip"
+VERSION="$(node -p "require('$EXT_DIR/manifest.json').version")"
+ZIP_PATH="$DIST_DIR/blurshield-v${VERSION}.zip"
 
 mkdir -p "$DIST_DIR"
 rm -f "$ZIP_PATH"

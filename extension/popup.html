@@ -17,7 +17,7 @@
           </div>
         </div>
         <div class="header-actions">
-          <span class="pro-pill is-pro" id="status-pill">LOCAL</span>
+          <button type="button" class="pro-pill" id="btn-pro-pill" title="Manage BlurShield Pro License">FREE</button>
           <button type="button" class="icon-btn" id="btn-insights" title="Local Usage Insights">📊</button>
         </div>
       </header>
@@ -44,7 +44,7 @@
         <section class="panel">
           <div class="panel-head">
             <h2>Auto-Detect Sensitive Data</h2>
-            <span class="badge-pro">100% Local</span>
+            <span class="badge-pro" id="auto-blur-badge">3 free left</span>
           </div>
           <div class="chip-grid" id="category-toggles">
             <label class="chip"><input type="checkbox" data-cat="email" checked /> Emails</label>
@@ -55,7 +55,7 @@
           </div>
           <div class="scan-summary" id="scan-summary">Scanning active tab...</div>
           <div class="custom-kw-row">
-            <input type="text" id="custom-keywords" placeholder="Custom words (comma separated)" />
+            <input type="text" id="custom-keywords" placeholder="Custom words (Pro — comma separated)" />
           </div>
           <button type="button" class="btn btn-accent" id="btn-auto-blur">
             Auto-Blur Detected Leaks
@@ -84,6 +84,47 @@
         <div class="status-msg" id="status-msg" role="status"></div>
       </div>
 
+      <!-- Pro License View -->
+      <div id="pro-view" class="modal-view hidden">
+        <div class="modal-head">
+          <h2>BlurShield Pro Lifetime</h2>
+          <button type="button" class="icon-btn" id="btn-close-pro">✕</button>
+        </div>
+        <p class="modal-desc" id="pro-reason-msg">
+          One-time $19 lifetime license. No subscription. Instant key delivery.
+        </p>
+        <ul class="pro-list">
+          <li>Unlimited 1-click Auto-Blur scans</li>
+          <li>Save per-domain auto-blur rules</li>
+          <li>Custom sensitive keywords &amp; client names</li>
+        </ul>
+
+        <div id="pro-activate-section">
+          <a
+            href="https://buy.polar.sh/polar_cl_2pDoYAhgrHAgdAIJGlh1pZjkSzHGXphdV5PxI2INvJx"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-accent"
+            id="btn-buy-pro"
+            >Get Pro Lifetime — $19</a
+          >
+          <div class="license-box">
+            <input type="text" id="license-key-input" placeholder="Paste license key (BLUR-...)" />
+            <button type="button" class="btn btn-secondary" id="btn-activate-license">Activate</button>
+          </div>
+        </div>
+
+        <div id="pro-active-section" class="pro-active-box hidden">
+          <div class="pro-active-label">Pro License Active</div>
+          <div class="pro-active-key" id="pro-active-key"></div>
+          <button type="button" class="btn btn-danger" id="btn-deactivate-license">
+            Deactivate This Device
+          </button>
+        </div>
+
+        <div class="status-msg" id="pro-status-msg" role="status"></div>
+      </div>
+
       <!-- Local Insights View -->
       <div id="insights-view" class="modal-view hidden">
         <div class="modal-head">
@@ -102,6 +143,7 @@
     <script src="lib/config.js"></script>
     <script src="lib/detector.js"></script>
     <script src="lib/analytics.js"></script>
+    <script src="lib/license.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

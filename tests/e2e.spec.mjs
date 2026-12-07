@@ -60,10 +60,16 @@ test("companion site desktop & mobile interactive demo and privacy page", async 
     await expect(page.locator("h1")).toContainText("Never leak emails");
 
     const cwsUrl = "https://chromewebstore.google.com/detail/opjdkghnnojpfmnnpajhmhafpppojfef";
+    const polarCheckoutUrl =
+      "https://buy.polar.sh/polar_cl_2pDoYAhgrHAgdAIJGlh1pZjkSzHGXphdV5PxI2INvJx";
     await expect(page.locator("#hero-cws-cta")).toHaveAttribute("href", cwsUrl);
     await expect(page.locator("#hero-cws-cta")).toHaveAttribute("target", "_blank");
     await expect(page.locator("#pricing-cws-cta")).toHaveAttribute("href", cwsUrl);
     await expect(page.locator("#pricing-cws-cta")).toHaveAttribute("target", "_blank");
+    await expect(page.locator("#btn-pro-cta")).toHaveAttribute("href", polarCheckoutUrl);
+    await expect(page.locator("#btn-pro-cta")).toHaveAttribute("target", "_blank");
+    await expect(page.locator("#waitlist-pro-cta")).toHaveAttribute("href", polarCheckoutUrl);
+    await expect(page.locator("#waitlist-pro-cta")).toHaveAttribute("target", "_blank");
 
     // Test Auto-Blur Leaks
     await page.click("#demo-auto-blur");

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "BlurShield — Screen Share Privacy & Auto-Blur",
   "short_name": "BlurShield",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Hide emails, balances, API keys, and sensitive elements before screen sharing or taking screenshots. 100% local processing.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -27,6 +27,9 @@
     "activeTab",
     "storage",
     "scripting"
+  ],
+  "host_permissions": [
+    "https://api.polar.sh/*"
   ],
   "commands": {
     "toggle-blur-all": {

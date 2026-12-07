@@ -3,18 +3,26 @@
 
   const OPTIONS_KEY = "blurshield_options_v1";
   const RULES_KEY = "blurshield_site_rules_v1";
+  const LICENSE_KEY = "blurshield_license_v1";
+  const USAGE_KEY = "blurshield_usage_v1";
 
   const cfg = window.BlurShieldConfig;
   const analytics = window.BlurShieldAnalytics;
   const detector = window.BlurShieldDetector;
+  const licenseApi = window.BlurShieldLicense;
 
   let activeTab = null;
   let options = structuredClone(cfg.DEFAULT_OPTIONS);
+  let licenseState = null;
+  let usageState = { autoBlurRuns: 0 };
 
   const els = {
     mainView: document.getElementById("main-view"),
+    proView: document.getElementById("pro-view"),
     insightsView: document.getElementById("insights-view"),
     hostLabel: document.getElementById("host-label"),
+    btnProPill: document.getElementById("btn-pro-pill"),
+    autoBlurBadge: document.getElementById("auto-blur-badge"),
     statBlurred: document.getElementById("stat-blurred"),
     statLeaks: document.getElementById("stat-leaks"),
     btnPick: document.getElementById("btn-pick"),
@@ -30,6 +38,16 @@
     btnPanic: document.getElementById("btn-panic"),
     btnUnblurAll: document.getElementById("btn-unblur-all"),
     statusMsg: document.getElementById("status-msg"),
+    btnClosePro: document.getElementById("btn-close-pro"),
+    proReasonMsg: document.getElementById("pro-reason-msg"),
+    proActivateSection: document.getElementById("pro-activate-section"),
+    proActiveSection: document.getElementById("pro-active-section"),
+    proActiveKey: document.getElementById("pro-active-key"),
+    btnBuyPro: document.getElementById("btn-buy-pro"),
+    licenseKeyInput: document.getElementById("license-key-input"),
+    btnActivateLicense: document.getElementById("btn-activate-license"),
+    btnDeactivateLicense: document.getElementById("btn-deactivate-license"),
+    proStatusMsg: document.getElementById("pro-status-msg"),
     btnInsights: document.getElementById("btn-insights"),
     btnCloseInsights: document.getElementById("btn-close-insights"),
     insightsGrid: document.getElementById("insights-grid"),
@@ -38,13 +56,57 @@
     eventsLog: document.getElementById("events-log")
   };
 
+  function isPro() {
+    return Boolean(licenseState && licenseState.status === "granted" && licenseState.key);
+  }
+
   function setStatus(text) {
     els.statusMsg.textContent = text;
   }
 
+  function setProStatus(text) {
+    els.proStatusMsg.textContent = text;
+  }
+
   function showView(viewName) {
     els.mainView.classList.toggle("hidden", viewName !== "main");
+    els.proView.classList.toggle("hidden", viewName !== "pro");
     els.insightsView.classList.toggle("hidden", viewName !== "insights");
+  }
+
+  function renderProState() {
+    const pro = isPro();
+    els.btnProPill.textContent = pro ? "PRO" : "FREE";
+    els.btnProPill.classList.toggle("is-pro", pro);
+
+    const check = licenseApi.canRunAutoBlur(
+      pro,
+      usageState.autoBlurRuns,
+      cfg.FREE_AUTO_BLUR_LIMIT
+    );
+    if (pro) {
+      els.autoBlurBadge.textContent = "PRO · Unlimited";
+      els.customKeywords.placeholder = "Custom words (comma separated)";
+    } else {
+      els.autoBlurBadge.textContent =
+        check.remaining > 0 ? `${check.remaining} free left` : "Pro required";
+      els.customKeywords.placeholder = "Custom words (Pro — comma separated)";
+    }
+
+    els.proActivateSection.classList.toggle("hidden", pro);
+    els.proActiveSection.classList.toggle("hidden", !pro);
+    if (pro) {
+      els.proActiveKey.textContent = `Key: ${licenseApi.maskLicenseKey(licenseState.key)}`;
+    }
+  }
+
+  function openProModal(reason) {
+    els.proReasonMsg.textContent =
+      reason || "One-time $19 lifetime license. No subscription. Instant key delivery.";
+    setProStatus("");
+    renderProState();
+    showView("pro");
+    analytics.recordEvent("pro_modal_opened", { reason: reason || "pill" }).catch(() => {});
   }
 
   function formatScanSummary(scan) {
@@ -60,6 +122,42 @@
 
   async function saveOptions() {
     await chrome.storage.local.set({ [OPTIONS_KEY]: options });
+  }
+
+  async function saveUsage() {
+    await chrome.storage.local.set({ [USAGE_KEY]: usageState });
+  }
+
+  async function saveLicense(nextLicense) {
+    licenseState = nextLicense;
+    if (nextLicense) {
+      await chrome.storage.local.set({ [LICENSE_KEY]: nextLicense });
+    } else {
+      await chrome.storage.local.remove(LICENSE_KEY);
+    }
+    renderProState();
+  }
+
+  async function revalidateLicenseIfStale() {
+    if (!isPro()) return;
+    const lastTs = Date.parse(licenseState.validatedAt || 0);
+    if (Number.isFinite(lastTs) && Date.now() - lastTs < cfg.LICENSE_REVALIDATE_MS) {
+      return;
+    }
+    const res = await licenseApi.validateLicense(
+      licenseState.key,
+      licenseState.activationId,
+      { orgId: cfg.POLAR_ORG_ID }
+    );
+    if (res.ok && !res.valid) {
+      await saveLicense(null);
+      setStatus("Your Pro license is no longer active.");
+    } else if (res.ok && res.valid) {
+      await saveLicense({
+        ...licenseState,
+        validatedAt: res.validatedAt
+      });
+    }
   }
 
   async function ensureContentScript(tabId) {
@@ -168,7 +266,11 @@
       els.hostLabel.textContent = new URL(activeTab.url).hostname;
     }
 
-    const stored = await chrome.storage.local.get(OPTIONS_KEY);
+    const stored = await chrome.storage.local.get([
+      OPTIONS_KEY,
+      LICENSE_KEY,
+      USAGE_KEY
+    ]);
     if (stored[OPTIONS_KEY]) {
       options = {
         ...structuredClone(cfg.DEFAULT_OPTIONS),
@@ -178,6 +280,16 @@
           ...(stored[OPTIONS_KEY].categories || {})
         }
       };
+    }
+    if (stored[LICENSE_KEY]) {
+      licenseState = stored[LICENSE_KEY];
+    }
+    if (stored[USAGE_KEY]) {
+      usageState = { autoBlurRuns: Number(stored[USAGE_KEY].autoBlurRuns) || 0 };
+    }
+
+    if (els.btnBuyPro && cfg.POLAR_CHECKOUT_URL) {
+      els.btnBuyPro.href = cfg.POLAR_CHECKOUT_URL;
     }
 
     els.blurRadius.value = String(options.blurRadius);
@@ -189,7 +301,10 @@
       cb.checked = options.categories[cat] !== false;
     });
 
-    await analytics.recordEvent("popup_opened");
+    renderProState();
+    revalidateLicenseIfStale().catch(() => {});
+
+    await analytics.recordEvent("popup_opened", { isPro: isPro() });
     await applySavedRuleIfPresent();
     await refreshTabStatus();
   }
@@ -204,6 +319,12 @@
 
   els.customKeywords.addEventListener("change", async () => {
     const raw = els.customKeywords.value.trim();
+    if (raw && !isPro()) {
+      els.customKeywords.value = "";
+      options.customKeywords = [];
+      openProModal("Custom keyword masking is a Pro Lifetime feature ($19 one-time).");
+      return;
+    }
     options.customKeywords = raw
       .split(",")
       .map((s) => s.trim())
@@ -226,12 +347,30 @@
   });
 
   els.btnAutoBlur.addEventListener("click", async () => {
+    const check = licenseApi.canRunAutoBlur(
+      isPro(),
+      usageState.autoBlurRuns,
+      cfg.FREE_AUTO_BLUR_LIMIT
+    );
+    if (!check.allowed) {
+      openProModal(
+        `You've used all ${cfg.FREE_AUTO_BLUR_LIMIT} free Auto-Blur runs. Unlock unlimited Auto-Blur with a one-time $19 Pro license.`
+      );
+      return;
+    }
+
     try {
       const res = await sendToTab({ type: "APPLY_AUTO_BLUR", options });
       if (!res) return;
+      if (!isPro()) {
+        usageState.autoBlurRuns += 1;
+        await saveUsage();
+        renderProState();
+      }
       await analytics.recordEvent("auto_blur_applied", {
         applied: res.applied,
-        counts: res.counts
+        counts: res.counts,
+        isPro: isPro()
       });
       setStatus(`Blurred ${res.applied} sensitive items locally.`);
       await refreshTabStatus();
@@ -255,6 +394,10 @@
   });
 
   els.btnSaveSite.addEventListener("click", async () => {
+    if (!isPro()) {
+      openProModal("Saving per-domain auto-blur rules is a Pro Lifetime feature ($19 one-time).");
+      return;
+    }
     if (!activeTab?.url || !/^https?:/i.test(activeTab.url)) return;
     const hostname = new URL(activeTab.url).hostname;
     const res = await sendToTab({ type: "COLLECT_SITE_RULES" });
@@ -292,6 +435,54 @@
     await sendToTab({ type: "UNBLUR_ALL" }).catch(() => null);
     setStatus("All blurs removed.");
     await refreshTabStatus();
+  });
+
+  els.btnProPill.addEventListener("click", () => openProModal());
+  els.btnClosePro.addEventListener("click", () => showView("main"));
+  els.btnBuyPro.addEventListener("click", () => {
+    analytics.recordEvent("pro_checkout_clicked").catch(() => {});
+  });
+
+  els.btnActivateLicense.addEventListener("click", async () => {
+    const key = els.licenseKeyInput.value.trim();
+    if (!key) {
+      setProStatus("Please paste your license key.");
+      return;
+    }
+    els.btnActivateLicense.disabled = true;
+    setProStatus("Verifying license with Polar...");
+    const res = await licenseApi.activateLicense(key, {
+      orgId: cfg.POLAR_ORG_ID
+    });
+    els.btnActivateLicense.disabled = false;
+
+    if (!res.ok) {
+      setProStatus(res.error || "Invalid license key.");
+      await analytics.recordEvent("license_activation_failed", {
+        status: res.status || "error"
+      });
+      return;
+    }
+
+    await saveLicense(res.license);
+    els.licenseKeyInput.value = "";
+    setProStatus("Pro Lifetime unlocked! Thank you for supporting BlurShield.");
+    await analytics.recordEvent("license_activated");
+  });
+
+  els.btnDeactivateLicense.addEventListener("click", async () => {
+    if (!licenseState) return;
+    els.btnDeactivateLicense.disabled = true;
+    setProStatus("Deactivating this device...");
+    await licenseApi.deactivateLicense(
+      licenseState.key,
+      licenseState.activationId,
+      { orgId: cfg.POLAR_ORG_ID }
+    );
+    await saveLicense(null);
+    els.btnDeactivateLicense.disabled = false;
+    setProStatus("Device deactivated. You can re-activate on another Chrome profile.");
+    await analytics.recordEvent("license_deactivated");
   });
 
   els.btnInsights.addEventListener("click", async () => {

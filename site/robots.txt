@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://blurshield.nag-ryo.com/sitemap.xml
+Sitemap: https://blurshield-site.pages.dev/sitemap.xml

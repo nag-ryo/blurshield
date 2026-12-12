@@ -97,6 +97,18 @@ try {
     await page.close();
   }
 
+  // 1b. Render 300x300 Microsoft Edge Add-ons logo
+  const edgeLogoPage = await browser.newPage({
+    viewport: { width: 300, height: 300 },
+    deviceScaleFactor: 1
+  });
+  await edgeLogoPage.setContent(iconHtml(300));
+  await edgeLogoPage.screenshot({
+    path: path.join(storeDir, "edge-logo-300x300.png"),
+    omitBackground: true
+  });
+  await edgeLogoPage.close();
+
   // 2. Render CWS 1280x800 screenshots from live demo page
   const page = await browser.newPage({
     viewport: { width: 1280, height: 800 },

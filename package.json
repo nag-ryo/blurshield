@@ -9,7 +9,8 @@
     "test:e2e": "npx playwright test",
     "test": "npm run test:unit && npm run test:e2e",
     "generate-assets": "node scripts/generate-assets.mjs",
-    "package": "bash scripts/package-extension.sh"
+    "package": "bash scripts/package-extension.sh",
+    "package:stores": "node scripts/build-stores.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.61.1"

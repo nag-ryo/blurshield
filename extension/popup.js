@@ -481,7 +481,7 @@
     );
     await saveLicense(null);
     els.btnDeactivateLicense.disabled = false;
-    setProStatus("Device deactivated. You can re-activate on another Chrome profile.");
+    setProStatus("Device deactivated. You can re-activate on another browser profile.");
     await analytics.recordEvent("license_deactivated");
   });
 

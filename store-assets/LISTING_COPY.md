@@ -8,8 +8,8 @@
   `Hide emails, revenue figures, API keys, and sensitive DOM elements in 1 click before Zoom, Google Meet, Loom, or screenshots.`
 - **Category**: `Productivity`
 - **Language**: `English`
-- **Official Homepage URL**: `https://blurshield.nag-ryo.com/`
-- **Privacy Policy URL**: `https://blurshield.nag-ryo.com/privacy.html`
+- **Official Homepage URL**: `https://blurshield-site.pages.dev/`
+- **Privacy Policy URL**: `https://blurshield-site.pages.dev/privacy.html`
 
 ### Detailed Description
 ```text

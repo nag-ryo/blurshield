@@ -39,7 +39,7 @@
     const key = normalizeKey(rawKey);
     const orgId = opts.orgId || globalScope.BlurShieldConfig?.POLAR_ORG_ID;
     const fetchImpl = opts.fetchImpl || globalScope.fetch;
-    const label = opts.label || "BlurShield Chrome Extension";
+    const label = opts.label || "BlurShield Browser Extension";
 
     if (!key) {
       return { ok: false, error: "Please enter a valid license key." };
